@@ -1,0 +1,8 @@
+flask
+pandas
+numpy
+scipy
+openpyxl
+plotly
+statsmodels
+gunicorn

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Subir archivo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card p-4 p-md-5">
+      <h1 class="h3 mb-3">Análisis estadístico de la base de datos</h1>
+      <p class="text-secondary">
+        Sube el archivo <strong>Base de datos.xlsx</strong>. La aplicación limpiará los datos,
+        calculará descriptivos, intervalos de Sturges, atípicos, correlaciones y chi-cuadrado,
+        y mostrará un dashboard interactivo con Plotly.
+      </p>
+
+      <div class="alert alert-warning small">
+        <strong>Recomendación:</strong> abre el Excel, presiona <code>F9</code>, copia las celdas
+        y pega como <em>solo valores</em> antes de subirlo. Las fórmulas <code>RANDBETWEEN</code>
+        cambian en cada apertura.
+      </div>
+
+      <form action="{{ url_for('analizar') }}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="archivo" class="form-label">Archivo Excel (.xlsx)</label>
+          <input class="form-control" type="file" id="archivo" name="archivo" accept=".xlsx" required>
+        </div>
+        <button type="submit" class="btn btn-primary px-4">Analizar archivo</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

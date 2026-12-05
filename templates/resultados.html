@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Resultados{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Dashboard de resultados</h1>
+    <small class="text-secondary">Registros válidos analizados: {{ n }}</small>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('index') }}">Subir otro archivo</a>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card p-3 h-100">
+      <div class="kpi-label">Registros</div>
+      <div class="kpi">{{ n }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 h-100">
+      <div class="kpi-label">Campus con mayor participación</div>
+      <div class="kpi">{{ textos.campus.split('es ')[1].split(' con')[0] if 'es ' in textos.campus else '—' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 h-100">
+      <div class="kpi-label">Sexo predominante</div>
+      <div class="kpi">{{ textos.sexo.split('es ')[1].split(' con')[0] if 'es ' in textos.sexo else '—' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card p-3 h-100">
+      <div class="kpi-label">Atípicos en edad</div>
+      <div class="kpi">{{ atipicos_edad['Cantidad atípicos'] }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pestañas -->
+<ul class="nav nav-pills mb-4" id="tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#resumen" type="button">Resumen</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#frecuencias" type="button">Frecuencias e intervalos</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#graficos" type="button">Gráficos</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#correlaciones" type="button">Correlaciones y pruebas</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#conclusiones" type="button">Conclusiones</button>
+  </li>
+</ul>
+
+<div class="tab-content">
+
+  <!-- RESUMEN -->
+  <div class="tab-pane fade show active" id="resumen">
+    <div class="card p-3 mb-4">
+      <h2 class="h5">Descriptivos cuantitativos</h2>
+      {{ desc_html | safe }}
+    </div>
+    <div class="card p-3 mb-4">
+      <h2 class="h5">Descriptivos ordinales (escala 1–5)</h2>
+      {{ desc_ord_html | safe }}
+    </div>
+    <div class="card p-3">
+      <h2 class="h5">Detección de atípicos (regla 1,5 · IQR)</h2>
+      <div class="row g-3">
+        {% for nombre, d in [('Edad', atipicos_edad), ('Físicos', atipicos_fisicos), ('Digitales', atipicos_digitales)] %}
+          <div class="col-md-4">
+            <div class="border rounded p-3 h-100">
+              <h6 class="fw-bold">{{ nombre }}</h6>
+              <ul class="list-unstyled small mb-0">
+                <li>Q1: {{ d['Q1'] }} | Q3: {{ d['Q3'] }}</li>
+                <li>IQR: {{ d['IQR'] }}</li>
+                <li>Límites: [{{ d['Limite inferior'] }}, {{ d['Limite superior'] }}]</li>
+                <li>Atípicos: <strong>{{ d['Cantidad atípicos'] }}</strong> ({{ d['Porcentaje'] }} %)</li>
+              </ul>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- FRECUENCIAS -->
+  <div class="tab-pane fade" id="frecuencias">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Campus</h2>
+          {{ frec_campus_html | safe }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Sexo</h2>
+          {{ frec_sexo_html | safe }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Mediateca</h2>
+          {{ frec_media_html | safe }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Colecciones especiales</h2>
+          {{ frec_colec_html | safe }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Módulo de servicios</h2>
+          {{ frec_modulo_html | safe }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h2 class="h5">Espacios comunes</h2>
+          {{ frec_espacios_html | safe }}
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3 mt-4">
+      <h2 class="h5">Intervalos de Sturges</h2>
+      <h6 class="text-secondary">Edad</h6>
+      {{ sturges_edad_html | safe }}
+      <h6 class="text-secondary mt-3">Materiales físicos</h6>
+      {{ sturges_fisicos_html | safe }}
+      <h6 class="text-secondary mt-3">Materiales digitales</h6>
+      {{ sturges_digitales_html | safe }}
+    </div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div class="tab-pane fade" id="graficos">
+    <div class="row g-4">
+      {% for clave, html in graficos.items() %}
+        <div class="col-lg-6">
+          <div class="card p-2 plot-box h-100">{{ html | safe }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CORRELACIONES -->
+  <div class="tab-pane fade" id="correlaciones">
+    <div class="card p-3 mb-4">
+      <h2 class="h5">Correlación Pearson (variables cuantitativas)</h2>
+      {{ pearson_html | safe }}
+    </div>
+    <div class="card p-3 mb-4">
+      <h2 class="h5">Correlación Spearman (variables ordinales)</h2>
+      {{ spearman_html | safe }}
+    </div>
+    <div class="card p-3">
+      <h2 class="h5">Chi-cuadrado: Campus × Sexo</h2>
+      {{ chi_tabla_html | safe }}
+      <p class="mt-3 mb-0">
+        χ² = <strong>{{ chi.chi2 }}</strong>,
+        gl = <strong>{{ chi.gl }}</strong>,
+        p = <strong>{{ chi.p }}</strong>.
+        {% if chi.significativo %}
+          <span class="badge bg-success">Asociación significativa (p &lt; 0,05)</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">Sin asociación significativa (p ≥ 0,05)</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- CONCLUSIONES -->
+  <div class="tab-pane fade" id="conclusiones">
+    <div class="card p-4">
+      <h2 class="h5 mb-3">Interpretación automática</h2>
+      <p><strong>Edad:</strong> {{ textos.edad }}</p>
+      <p><strong>Campus:</strong> {{ textos.campus }}</p>
+      <p><strong>Sexo:</strong> {{ textos.sexo }}</p>
+      <p><strong>Atípicos:</strong> {{ textos.atipicos }}</p>
+      <p><strong>Chi-cuadrado:</strong> {{ textos.chi }}</p>
+      <hr>
+      <p class="mb-0 text-secondary">{{ textos.general }}</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
