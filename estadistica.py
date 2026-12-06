@@ -32,8 +32,10 @@ ESCALA = "Blues"
 # ---------------------------------------------------------
 # CARGA Y LIMPIEZA
 # ---------------------------------------------------------
-def cargar_y_limpiar(ruta):
-    df = pd.read_excel(ruta, header=9, usecols="A:J")
+def cargar_y_limpiar(ruta_o_stream):
+    # pd.read_excel acepta tanto un Path/str como un objeto BytesIO
+    df = pd.read_excel(ruta_o_stream, header=9, usecols="A:J")
+    
     df.columns = COLUMNAS
     df = df.dropna(how="all")
 
@@ -58,6 +60,7 @@ def cargar_y_limpiar(ruta):
 
     df["Campus"] = df["Campus"].map({1: "Campus 1", 2: "Campus 2", 3: "Campus 3"})
     df["sexo"] = df["sexo"].map({1: "Femenino", 2: "Masculino"})
+    
     return df
 
 
