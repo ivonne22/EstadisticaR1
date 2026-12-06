@@ -43,13 +43,12 @@ def analizar():
         flash("Solo se aceptan archivos .xlsx")
         return redirect(url_for("index"))
 
-    nombre = secure_filename(archivo.filename)
-    sello = datetime.now().strftime("%Y%m%d_%H%M%S")
-    ruta = UPLOAD_DIR / f"{sello}_{nombre}"
-    archivo.save(ruta)
-
     try:
-        df = cargar_y_limpiar(ruta)
+        # Leemos el archivo directamente en memoria (evita problemas de disco en Render)
+        file_stream = io.BytesIO(archivo.read())
+        
+        # Pasamos el stream a la función de limpieza
+        df = cargar_y_limpiar(file_stream)
     except Exception as e:
         flash(f"Error al procesar el archivo: {e}")
         return redirect(url_for("index"))
@@ -58,6 +57,7 @@ def analizar():
         flash("El archivo no contiene registros válidos después de la limpieza.")
         return redirect(url_for("index"))
 
+    # --- A partir de aquí todo queda igual ---
     desc = descriptivos(df)
     desc_ord = descriptivos_ordinales(df)
     frec_campus = frecuencias(df, "Campus")
